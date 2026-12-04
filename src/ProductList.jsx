@@ -1,107 +1,129 @@
 
-import React, { useState } from "react";
+import React from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { addItem } from "./CartSlice";
 
 const products = [
   {
     id: 1,
     name: "Snake Plant",
     price: 25,
-    image:
-      "https://images.unsplash.com/photo-1593482892290-f54927ae2b30",
-    category: "Indoor Plants",
+    category: "Air Purifying Plants",
+    image: "https://images.unsplash.com/photo-1593482892290-f54927ae2b30",
+    description: "A beautiful indoor plant that adds freshness to your home."
   },
   {
     id: 2,
-    name: "Monstera Plant",
+    name: "Monstera",
     price: 35,
-    image:
-      "https://images.unsplash.com/photo-1614594975525-e45190c55d0b",
     category: "Indoor Plants",
+    image: "https://images.unsplash.com/photo-1614594975525-e45190c55d0b",
+    description: "A tropical plant with attractive green leaves."
   },
   {
     id: 3,
     name: "Peace Lily",
     price: 20,
-    image:
-      "https://images.unsplash.com/photo-1593691509543-c55fb32e5cee",
     category: "Flowering Plants",
+    image: "https://images.unsplash.com/photo-1593691509543-c55fb32e5cee",
+    description: "An elegant flowering plant for indoor spaces."
   },
   {
     id: 4,
     name: "Aloe Vera",
     price: 15,
-    image:
-      "https://images.unsplash.com/photo-1509423350716-97f9360b4e09",
     category: "Succulents",
+    image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09",
+    description: "A popular succulent that is easy to care for."
   },
   {
     id: 5,
     name: "Rubber Plant",
     price: 30,
-    image:
-      "https://images.unsplash.com/photo-1501004318641-b39e6451bec6",
     category: "Indoor Plants",
+    image: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6",
+    description: "A stylish green plant for home decoration."
   },
   {
     id: 6,
     name: "Areca Palm",
     price: 40,
-    image:
-      "https://images.unsplash.com/photo-1512428813834-c702c7702b78",
     category: "Outdoor Plants",
-  },
+    image: "https://images.unsplash.com/photo-1512428813834-c702c7702b78",
+    description: "A tropical palm that brings a natural look."
+  }
 ];
 
-function ProductList({ addToCart }) {
-  const [cart, setCart] = useState([]);
+function ProductList() {
+  const dispatch = useDispatch();
+
+  const cartItems = useSelector(
+    (state) => state.cart.cartItems
+  );
 
   const handleAddToCart = (product) => {
-    setCart((previousCart) => [...previousCart, product]);
-
-    if (addToCart) {
-      addToCart(product);
-    }
+    dispatch(addItem(product));
   };
+
+  const totalItems = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
 
   return (
     <div className="product-list">
-      <h1>Paradise Nursery</h1>
-      <h2>Our Beautiful Plants</h2>
 
-      <p>Bring nature and freshness into your home.</p>
+      <header className="product-header">
+        <h1>Paradise Nursery</h1>
+        <h2>Our Beautiful Plants</h2>
+
+        <p>
+          Discover beautiful plants and bring nature
+          into your home.
+        </p>
+
+        <h3>Shopping Cart: {totalItems} Items</h3>
+      </header>
 
       <div className="product-grid">
-        {products.map((product) => (
-          <div className="product-card" key={product.id}>
-            <img
-              src={product.image}
-              alt={product.name}
-            />
 
-            <h3>{product.name}</h3>
+        {products.map((product) => {
+          const isAdded = cartItems.some(
+            (item) => item.id === product.id
+          );
 
-            <p>{product.category}</p>
+          return (
+            <div className="product-card" key={product.id}>
 
-            <h4>${product.price.toFixed(2)}</h4>
+              <img
+                src={product.image}
+                alt={product.name}
+              />
 
-            <button
-              onClick={() => handleAddToCart(product)}
-            >
-              Add to Cart
-            </button>
-          </div>
-        ))}
-      </div>
+              <div className="product-info">
 
-      <div className="cart-summary">
-        <h3>Shopping Cart</h3>
-        <p>Items in Cart: {cart.length}</p>
-        <p>
-          Total: $
-          {cart
-            .reduce((total, item) => total + item.price, 0)
-            .toFixed(2)}
-        </p>
+                <h3>{product.name}</h3>
+
+                <p>{product.category}</p>
+
+                <p>{product.description}</p>
+
+                <h4>
+                  ${product.price.toFixed(2)}
+                </h4>
+
+                <button
+                  onClick={() => handleAddToCart(product)}
+                  disabled={isAdded}
+                >
+                  {isAdded ? "Added to Cart" : "Add to Cart"}
+                </button>
+
+              </div>
+            </div>
+          );
+        })}
+
       </div>
     </div>
   );
